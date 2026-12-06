@@ -31,12 +31,20 @@ public_users.get('/', async function (req, res) {
 });
 
 // Get book details based on ISBN
-public_users.get('/isbn/:isbn',function (req, res) {
+public_users.get('/isbn/:isbn', async function (req, res) {
     const isbn = req.params.isbn;
-  if (Object.prototype.hasOwnProperty.call(books, isbn)) {
-    return res.send(JSON.stringify(books[isbn], null, 4));
-  }
-  return res.status(404).json({message: "Book not found"});
+    try {
+      const book = await new Promise((resolve, reject) => {
+        if (Object.prototype.hasOwnProperty.call(books, isbn)) {
+          resolve(books[isbn]);
+        } else {
+          reject("Book not found");
+        }
+      });
+      return res.send(JSON.stringify(book, null, 4));
+    } catch (error) {
+      return res.status(404).json({message: error});
+    }
  });
   
 // Get book details based on author
