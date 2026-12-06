@@ -69,16 +69,24 @@ public_users.get('/author/:author', async function (req, res) {
 });
 
 // Get all books based on title
-public_users.get('/title/:title',function (req, res) {
+public_users.get('/title/:title', async function (req, res) {
     const title = req.params.title.toLowerCase();
-    const matchingBooks = Object.keys(books)
-      .filter((isbn) => books[isbn].title.toLowerCase() === title)
-      .map((isbn) => ({ isbn, ...books[isbn] }));
+    try {
+      const matchingBooks = await new Promise((resolve, reject) => {
+        const results = Object.keys(books)
+          .filter((isbn) => books[isbn].title.toLowerCase() === title)
+          .map((isbn) => ({ isbn, ...books[isbn] }));
   
-    if (matchingBooks.length > 0) {
+        if (results.length > 0) {
+          resolve(results);
+        } else {
+          reject("No books found with this title");
+        }
+      });
       return res.send(JSON.stringify(matchingBooks, null, 4));
+    } catch (error) {
+      return res.status(404).json({message: error});
     }
-    return res.status(404).json({message: "No books found with this title"});
 });
 
 //  Get book review
