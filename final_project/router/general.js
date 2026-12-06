@@ -21,8 +21,13 @@ public_users.post("/register", (req,res) => {
 });
 
 // Get the book list available in the shop
-public_users.get('/',function (req, res) {
-    return res.send(JSON.stringify(books, null, 4));
+public_users.get('/', async function (req, res) {
+    try {
+      const bookList = await new Promise((resolve) => resolve(books));
+      return res.send(JSON.stringify(bookList, null, 4));
+    } catch (error) {
+      return res.status(500).json({message: "Error retrieving book list"});
+    }
 });
 
 // Get book details based on ISBN
