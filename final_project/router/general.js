@@ -39,8 +39,15 @@ public_users.get('/author/:author',function (req, res) {
 
 // Get all books based on title
 public_users.get('/title/:title',function (req, res) {
-  //Write your code here
-  return res.status(300).json({message: "Yet to be implemented"});
+    const title = req.params.title.toLowerCase();
+    const matchingBooks = Object.keys(books)
+      .filter((isbn) => books[isbn].title.toLowerCase() === title)
+      .map((isbn) => ({ isbn, ...books[isbn] }));
+  
+    if (matchingBooks.length > 0) {
+      return res.send(JSON.stringify(matchingBooks, null, 4));
+    }
+    return res.status(404).json({message: "No books found with this title"});
 });
 
 //  Get book review
